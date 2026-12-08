@@ -20,7 +20,7 @@ jobs:
         with:
           python-version: '3.11'
       - name: Install dependencies
-        run: pip install pillow
+        run: pip install pillow numpy
       - name: Generate 410x502 Mochi emotions
         run: |
           COLOR="${{ github.event.inputs.color || 'cyan' }}"
@@ -29,7 +29,7 @@ jobs:
       - name: Pack XiaoZhi assets.bin
         run: |
           git clone --depth 1 https://github.com/78/xiaozhi-esp32.git xiaozhi_repo
-          python xiaozhi_repo/scripts/spiffs_assets/build.py --emoji_collection ./xiaozhi_emotions --target_board xiaozhi_repo/main/boards/waveshare/esp32-s3-touch-amoled-2.06 --res_path xiaozhi_repo/main/boards/waveshare/esp32-s3-touch-amoled-2.06
+          python xiaozhi_repo/scripts/spiffs_assets/build.py --emoji_collection ./xiaozhi_emotions
       - name: Upload ready-to-flash assets.bin
         uses: actions/upload-artifact@v4
         with:
