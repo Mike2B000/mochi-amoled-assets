@@ -25,11 +25,11 @@ jobs:
         run: |
           COLOR="${{ github.event.inputs.color || 'cyan' }}"
           BG="${{ github.event.inputs.bg || '4d:nebula' }}"
-          python build_xiaozhi_mochi.py --color "$COLOR" --mood-colors --bg "$BG" --talk --max-mb 6.5
+          python build_xiaozhi_mochi.py --color "$COLOR" --mood-colors --bg "$BG" --talk --max-mb 3.6
       - name: Pack XiaoZhi assets.bin
         run: |
           git clone --depth 1 https://github.com/78/xiaozhi-esp32.git xiaozhi_repo
-          python xiaozhi_repo/scripts/spiffs_assets/build.py --emoji_collection ./xiaozhi_emotions --target_board waveshare/esp32-s3-touch-amoled-2.06
+          python xiaozhi_repo/scripts/spiffs_assets/build.py --emoji_collection ./xiaozhi_emotions --target_board xiaozhi_repo/main/boards/waveshare/esp32-s3-touch-amoled-2.06 --res_path xiaozhi_repo/main/boards/waveshare/esp32-s3-touch-amoled-2.06
       - name: Upload ready-to-flash assets.bin
         uses: actions/upload-artifact@v4
         with:
