@@ -20,7 +20,7 @@ jobs:
         with:
           python-version: '3.11'
       - name: Install dependencies
-        run: pip install pillow numpy
+        run: pip install pillow numpy packaging
       - name: Generate 410x502 Mochi emotions
         run: |
           COLOR="${{ github.event.inputs.color || 'cyan' }}"
