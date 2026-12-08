@@ -109,6 +109,29 @@ def convert_gif(src, dst, base_col, mood_cols, bgp, talk):
             frames.append(canvas.quantize(colors=64 if bgp.mode=="solid" else 128, method=Image.Quantize.FASTOCTREE))
         if frames: frames[0].save(dst, save_all=True, append_images=frames[1:], duration=durs, loop=0, disposal=2, optimize=True)
 
+
+def enforce_max_mb(folder: Path, max_mb: float):
+    limit = int(max_mb * 1024 * 1024)
+    total = sum(f.stat().st_size for f in folder.glob("*.gif"))
+    if total <= limit:
+        print(f"Size OK: {total/1024/1024:.2f} MB <= {max_mb} MB")
+        return
+    print(f"Optimizing {total/1024/1024:.2f} MB -> target <= {max_mb} MB...")
+    for colors, step in [(64, 1), (48, 2), (32, 2)]:
+        for gif in sorted(folder.glob("*.gif")):
+            with Image.open(gif) as im:
+                frames, durs = [], []
+                for idx, f in enumerate(ImageSequence.Iterator(im)):
+                    if idx % step != 0: continue
+                    durs.append(f.info.get("duration", 60) * step)
+                    frames.append(f.convert("RGB").quantize(colors=colors, method=Image.Quantize.FASTOCTREE))
+                if frames:
+                    frames[0].save(gif, save_all=True, append_images=frames[1:], duration=durs, loop=0, disposal=2, optimize=True)
+        total = sum(f.stat().st_size for f in folder.glob("*.gif"))
+        if total <= limit:
+            print(f"Optimized to {total/1024/1024:.2f} MB (colors={colors}, frame_step={step})")
+            return
+
 def main():
     p = argparse.ArgumentParser()
     p.add_argument("--color", default="cyan")
@@ -116,6 +139,7 @@ def main():
     p.add_argument("--bg", default="#000000")
     p.add_argument("--bg-dim", type=float, default=0.45)
     p.add_argument("--talk", action="store_true")
+    p.add_argument("--max-mb", type=float, default=7.2)
     a = p.parse_args()
     col, bgp = parse_color(a.color), BgProvider(a.bg, a.bg_dim)
     ALL_OUT_DIR.mkdir(exist_ok=True); XIAOZHI_DIR.mkdir(exist_ok=True)
@@ -134,5 +158,7 @@ def main():
         chosen = conv[mk][0] if emo in {"neutral","sleepy","relaxed"} else conv[mk][1]
         shutil.copy(chosen, XIAOZHI_DIR / f"{emo}.gif")
         print(f"Mapped [{emo}.gif] <- {chosen.name}")
+
+    enforce_max_mb(XIAOZHI_DIR, a.max_mb)
 
 if __name__ == "__main__": main()

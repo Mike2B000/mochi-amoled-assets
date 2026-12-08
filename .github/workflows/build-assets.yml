@@ -1,0 +1,39 @@
+name: Build XiaoZhi Mochi assets.bin
+on:
+  push:
+    branches: [ main ]
+  workflow_dispatch:
+    inputs:
+      color:
+        description: 'Eye color (cyan, pink, green, amber, red, purple, blue, or #HEX)'
+        default: 'cyan'
+      bg:
+        description: 'Background (#000000, 4d:nebula, 4d:grid, 4d:matrix, or filename)'
+        default: '4d:nebula'
+
+jobs:
+  build-assets:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Install dependencies
+        run: pip install pillow
+      - name: Generate 410x502 Mochi emotions
+        run: |
+          COLOR="${{ github.event.inputs.color || 'cyan' }}"
+          BG="${{ github.event.inputs.bg || '4d:nebula' }}"
+          python build_xiaozhi_mochi.py --color "$COLOR" --mood-colors --bg "$BG" --talk --max-mb 7.2
+      - name: Pack XiaoZhi assets.bin
+        run: |
+          git clone --depth 1 https://github.com/78/xiaozhi-esp32.git xiaozhi_repo
+          python xiaozhi_repo/scripts/spiffs_assets/build.py --emoji_collection ./xiaozhi_emotions
+      - name: Upload ready-to-flash assets.bin
+        uses: actions/upload-artifact@v4
+        with:
+          name: mochi-410x502-assets
+          path: |
+            xiaozhi_repo/scripts/spiffs_assets/build/assets.bin
+            xiaozhi_emotions/*.gif
