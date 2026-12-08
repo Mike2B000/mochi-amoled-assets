@@ -29,7 +29,7 @@ jobs:
       - name: Pack XiaoZhi assets.bin
         run: |
           git clone --depth 1 https://github.com/78/xiaozhi-esp32.git xiaozhi_repo
-          python xiaozhi_repo/scripts/spiffs_assets/build.py --help && python xiaozhi_repo/scripts/spiffs_assets/build.py --emoji_collection ./xiaozhi_emotions --partition_size 0x800000 || python xiaozhi_repo/scripts/spiffs_assets/build.py --emoji_collection ./xiaozhi_emotions --size 0x800000
+          python xiaozhi_repo/scripts/spiffs_assets/build.py --emoji_collection ./xiaozhi_emotions --target_board waveshare/esp32-s3-touch-amoled-2.06
       - name: Upload ready-to-flash assets.bin
         uses: actions/upload-artifact@v4
         with:
